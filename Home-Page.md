@@ -1,5 +1,3 @@
-# **Home Page**
-
 ## **Project Overview:**
 
 The goal of this project is to create a platform that allows users to rent out tools and items they don’t use often. The platform is designed to help users earn extra income from underutilized items and offer others temporary access to these items without significant financial investment. A unique feature of this platform is the **barter system**, which enables users to exchange items directly, encouraging a more flexible and engaging experience.
