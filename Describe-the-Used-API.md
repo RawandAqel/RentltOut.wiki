@@ -6,8 +6,8 @@
 
 **Retrieve All Logistics Orders:**
 
-Endpoint: `GET /logistics`
+    Endpoint: `GET /logistics`
 
 **Update Logistics Order Status**:
 
-Endpoint: `PUT /logistics/:id`
+    Endpoint: `PUT /logistics/:id`
