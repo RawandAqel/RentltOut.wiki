@@ -1,6 +1,6 @@
 ## Rental API (Rentals Management)
 **Description:**
-The Rental API manages all rental-related actions, including creating rental requests, validating input data, and ensuring that the requested items are available. It focuses on both functionality and security by utilizing the MVC architecture (Model, View, Controller). This feature is broken into several modules:
+The Rental API manages all rental-related actions(CRUD operations), by example including creating rental requests, validating input data, and ensuring that the requested items are available. It focuses on both functionality and security by utilizing the MVC architecture (Model, View, Controller). This feature is broken into several modules:
 
 **Controller**: Handles the logic for creating a rental, processes requests to rent an item, and returns appropriate responses (success or failure).
 
