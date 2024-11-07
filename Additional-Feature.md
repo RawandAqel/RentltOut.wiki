@@ -26,3 +26,7 @@ The Barter API allows users to make CRUD Operations on barter requests by exchan
 **Error Handling and Logging**: Similar to the rental process, errors are handled efficiently and logged for tracking and troubleshooting.
 
 ________________________________________
+
+## Reminder Notification System: 
+
+This feature periodically checks for upcoming deadlines on active rentals and barters. If an end date is within 24 hours, it sends a reminder notification to the user. The system automates notifications to increase user awareness and ensure smooth and timely exchanges.
