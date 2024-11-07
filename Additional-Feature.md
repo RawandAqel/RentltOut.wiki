@@ -6,6 +6,7 @@
 ________________________________________
 ## Email Notification Feature:
 The feature added to this application is the ability to send email notifications. Using the `nodemailer` library, the application can automatically send emails to users. A Gmail account is used to send the emails. 
+
 This feature allows the application to communicate directly with users via email, enhancing user engagement and providing an effective way to inform them about updates.
 
 ________________________________________
