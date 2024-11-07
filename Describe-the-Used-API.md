@@ -2,8 +2,8 @@
 
 **Create Logistics Order**:
 
-**Endpoint**: `POST /logistics`
+Endpoint: `POST /logistics`
 
 **Retrieve All Logistics Orders:**
 
-**Endpoint**: `GET /logistics`
+Endpoint: `GET /logistics`
