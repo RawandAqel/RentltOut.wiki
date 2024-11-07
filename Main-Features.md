@@ -2,11 +2,11 @@
 **Description:**
 The Rental API manages all rental-related actions(CRUD operations), by example including creating rental requests, validating input data, and ensuring that the requested items are available. It focuses on both functionality and security by utilizing the MVC architecture (Model, View, Controller). This feature is broken into several modules:
 
-**Controller**: Handles the logic for creating a rental, processes requests to rent an item, and returns appropriate responses (success or failure).
+**Controller**: Handles the logic for operations on rental, processes requests to rent an item, and returns appropriate responses (success or failure).
 
-**Middleware**: The creation_rentals_validation.js file performs validation on the input data (like item ID, renter ID, and dates) and checks if the requested item is available before proceeding with the rental creation.
+**Middleware**: validation on the input data (like item ID, renter ID, and dates).
 
-**Service**: In the creation_rentalsService.js file, the service is responsible for interacting with the database to store rental information, including calculating the total price based on the rental duration and item price.
+**Service**: The service is responsible for interacting with the database to store ,edit and delete rental information, including calculating the total price based on the rental duration and item price.
 
 ### Security Features:
 
