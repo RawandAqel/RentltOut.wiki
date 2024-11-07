@@ -1,19 +1,19 @@
- Damage Policy Management : 
+#  Damage Policy Management : 
 
 This feature allows the platform to handle damage policies for rental items, helping manage the fees associated with minor and major damages to ensure fair compensation in case of item damage.
 
 
 
-**Security Deposit Management: **
+# **Security Deposit Management: **
 
 This feature allows the platform to manage security deposits for rental items, ensuring that renters provide a refundable deposit to cover any potential damages during the rental period. This increases the security and trust for both renters and item owners.
 
- Insurance Policy Management : 
+#  Insurance Policy Management : 
 
  This feature allows the platform to manage insurance policies for rental items, ensuring renters have the option to add insurance coverage for potential damages. This enhances security and peace of mind for both the renter and the item owner.
 
 
-Document Management: 
+# Document Management: 
 
 This feature enables users to upload documents for verification purposes, such as identification or proof of address. It allows the platform administrators to review, approve, or reject documents, helping to build trust and ensure a safer rental experience.
 
