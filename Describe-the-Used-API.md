@@ -11,4 +11,4 @@
 **Update Logistics Order Status**:
 
     Endpoint: `PUT /logistics/:id`
-## Chatting API :
+## Chat API:
