@@ -19,7 +19,7 @@ This platform is aimed at all individuals who want to make money by renting out 
    The platform fosters trust and safety through user verification, **reviews**, and **ratings**. Additionally, it includes options for **security deposits** and **damage protection** to ensure items are returned in good condition.
 
 4. **Logistics - Delivery and Pickup**:  
-   The platform offers multiple logistics options, including **in-person pickups** or **delivery services**, with a **location-based system** to assist in facilitating item exchanges using maps.
+   The platform offers multiple logistics options, including **in-person pickups** or **delivery services**, with a **location-based system** to assist in facilitating item exchanges using location.
 
 5. **Revenue Model and Insurance**:  
    A flexible **revenue model** is implemented, which allows for the integration of **insurance** or **damage protection** for added user security while generating income for the platform.
