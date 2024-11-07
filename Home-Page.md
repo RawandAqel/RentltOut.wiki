@@ -44,6 +44,15 @@ This platform is aimed at all individuals who want to make money by renting out 
 - **Error Handling and Logging**:  
   Robust **error handling** and **logging** mechanisms are in place to ensure smooth operation and ease of debugging.
 
+- **Chatting System**:  
+
+- **Reminders System**:  
+
+- **Barters Management**:  
+
+- **Email Service**:  
+
+
 ## **Future Enhancements:**
 
 The platform is designed with **scalability** in mind. Based on user feedback and emerging needs, additional features can be integrated to enhance the platform’s functionality and user experience. This could include expanding the **barter system**, improving **logistics**, or adding new **payment options**.
