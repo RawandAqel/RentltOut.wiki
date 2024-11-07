@@ -1,7 +1,7 @@
 ## Logistics API:
 
 Create Logistics Order:  
-Endpoint: POST /logistics
+**Endpoint**: POST /logistics
 
-Retrieve All Logistics Orders
-Endpoint: GET /logistics
+Retrieve All Logistics Orders:
+**Endpoint**: GET /logistics
