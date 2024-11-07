@@ -14,11 +14,11 @@ ________________________________________
 **Description**:
 The Barter API allows users to make CRUD Operations on barter requests by exchanging one item for another. It shares a similar structure to the Rental API with key differences focused on managing barters:
 
-**Controller**: Manages the logic of creating barter transactions, checking availability of both items involved in the barter, and responding with a success message.
+**Controller**: Manages the logic of barter transactions, checking availability of both items involved in the barter, and responding with a success message.
 
-**Middleware**: The creation_rentals_validation.js file also validates barter data, ensuring that both the rental item and barter item are available for trade.
+**Middleware**: validates barter data, ensuring that both the rental item and barter item are available for trade.
 
-**Service**: The service layer in creation_rentalsService.js handles the actual insertion of barter transactions into the database.
+**Service**: The service layer in handles the actual operations of barter transactions into the database.
 
 ### Security Features:
 
