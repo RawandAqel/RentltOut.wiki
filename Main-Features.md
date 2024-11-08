@@ -339,15 +339,280 @@ The logistics feature enables users to manage delivery and pickup options for th
 
 ***
 
-## Payment Processing for Rentals
-This feature allows the platform to handle payments for rental transactions, ensuring that payments are processed correctly and securely for both renters and item owners. It validates rental status, payment amount, and method, while also managing the platform’s revenue collection (10% fee) from each rental payment.
-
-***
 
 ## Payment Processing for Rentals 
 This feature allows the platform to handle payments for rental transactions, ensuring that payments are processed correctly and securely for both renters and item owners. It validates rental status, payment amount, and method, while also managing the platform’s revenue collection (10% fee) from each rental payment.
+
+create_new_payment:
+
+```javascript
+
+const express = require('express');
+const connection = require('../database/db_connection_promise');
+
+const router = express.Router();
+
+// Payment processing for rentals
+router.put('/payment', async (req, res) => {
+    const { rentalId, userId, amount, paymentMethod } = req.body;
+
+    try {
+        // Check if rental exists, is approved, and belongs to the correct user
+        const [rentalResult] = await connection.execute(
+            'SELECT total_price, status, item_id FROM rentals WHERE id = ? AND renter_id = ?;',
+            [rentalId, userId]
+        );
+
+        console.log(rentalResult); // Log results for debugging
+
+        // Verify rental data is returned, otherwise send error response
+        if (!Array.isArray(rentalResult) || rentalResult.length === 0) {
+            return res.status(404).json({ message: 'Rental not found or unauthorized.' });
+        }
+
+        // Check if rental status is approved
+        if (rentalResult[0].status !== 'approved') {
+            return res.status(400).json({ message: 'Rental request has not been approved yet.' });
+        }
+
+        // Verify payment amount is sufficient
+        const totalPrice = rentalResult[0].total_price;
+        if (amount < totalPrice) {
+            return res.status(400).json({ message: 'Amount is less than the total rental cost.' });
+        }
+
+        // Validate payment method
+        const validPaymentMethods = ['PayPal', 'CreditCard'];
+        if (!validPaymentMethods.includes(paymentMethod)) {
+            return res.status(400).json({ message: 'Invalid payment method. Use PayPal or CreditCard.' });
+        }
+
+        // Check if payment for this rental already exists
+        const paymentCheckQuery = 'SELECT * FROM payments WHERE rental_id = ?;';
+        const [paymentCheckResult] = await connection.execute(paymentCheckQuery, [rentalId]);
+
+        if (Array.isArray(paymentCheckResult) && paymentCheckResult.length > 0) {
+            return res.status(400).json({ message: 'Payment for this rental has already been processed.' });
+        }
+
+        // Insert payment record into payments table
+        const paymentQuery = 'INSERT INTO payments (rental_id, amount, payment_method, payment_status, transaction_date) VALUES (?, ?, ?, ?, NOW())';
+        const [paymentResult] = await connection.execute(paymentQuery, [rentalId, amount, paymentMethod, 'completed']);
+
+        const paymentId = paymentResult.insertId;
+
+        // Calculate platform revenue (10%) and insert into revenue table
+        const platformRevenue = amount * 0.10;
+        const revenueQuery = 'INSERT INTO revenue (rentalID, platformRevenue, ownerRevenue, revenueDate) VALUES (?, ?, ?, NOW())';
+        await connection.execute(revenueQuery, [rentalId, platformRevenue, amount - platformRevenue]);
+
+        // Fetch product and user information
+        const itemId = rentalResult[0].item_id;
+        const itemQuery = 'SELECT title, description, price_per_day FROM items WHERE id = ?;';
+        const [itemResult] = await connection.execute(itemQuery, [itemId]);
+
+        const userQuery = 'SELECT username FROM users WHERE id = ?;';
+        const [userResult] = await connection.execute(userQuery, [userId]);
+
+        // Verify product and user exist
+        if (!Array.isArray(itemResult) || itemResult.length === 0) {
+            return res.status(404).json({ message: 'Product not found.' });
+        }
+
+        if (!Array.isArray(userResult) || userResult.length === 0) {
+            return res.status(404).json({ message: 'User not found.' });
+        }
+
+        // Prepare response data
+        const itemDetails = itemResult[0];
+        const userName = userResult[0].username;
+
+        res.status(201).json({
+            message: 'Payment processed successfully.',
+            payment_id: paymentId,
+            rental_info: {
+                item: {
+                    title: itemDetails.title,
+                    description: itemDetails.description,
+                    price_per_day: itemDetails.price_per_day,
+                },
+                user: userName,
+                total_price: totalPrice,
+            },
+        });
+    } catch (error) {
+        console.error('Error processing payment:', error.message);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+module.exports = router;
+
+
+`````
 
 ***
 
 ## Revenue Tracking and User Transaction
 This feature includes a set of APIs designed to track and manage the revenue generated by the platform as well as individual user transactions. It provides functionality to calculate the total revenue generated by the platform for a specific period (monthly, yearly, or total) and also allows users to retrieve their own revenue information based on their rental and barter transactions. This feature supports period-specific queries and helps platform administrators and users monitor financial performance.
+
+**platform_revenue:**
+
+```javascript
+
+const express = require('express');
+const db = require('../database/db_connection_promise'); 
+const router = express.Router();
+
+
+//print platform revenue
+router.get('/platformRevenues', async (req, res) => {
+    const { month, year } = req.query;
+
+    try {
+        let query = `
+            SELECT 
+                SUM(r.ownerRevenue) AS totalPlatformRevenue
+            FROM revenue r
+        `;
+        
+        const params = []; 
+        if (year) {
+            query += ' WHERE YEAR(revenueDate) = ?';
+            params.push(year);
+        }
+
+        if (month) {
+            query += ' AND MONTH(revenueDate) = ?';
+            params.push(month);
+        }
+
+        const [revenues] = await db.query(query, params);
+
+        if (!revenues[0] || revenues[0].totalPlatformRevenue === null) {
+            return res.status(404).json({ error: 'No revenues available for the platform.' });
+        }
+        
+        res.json({
+            totalPlatformRevenue: revenues[0].totalPlatformRevenue || 0,
+            message: year && month 
+                ? `Total revenues for the platform in ${month}/${year}`
+                : year 
+                ? `Total revenues for the platform in year ${year}`
+                : `Total revenues for the platform`
+        });
+    } catch (error) {
+        console.error("Database error:", error);
+        res.status(500).json({ error: 'Failed to calculate platform revenues.', details: error.message });
+    }
+});
+
+module.exports = router;
+
+
+`````
+**users revenue:**
+
+```javascript
+
+const express = require('express');
+const router = express.Router();
+const connection = require('../database/db_connection_promise'); // Import the MySQL connection
+
+router.get('/users/:userId/revenues', async (req, res) => {
+    const userId = req.params.userId;
+    const { month, year } = req.query;
+
+    try {
+        let query = `
+            SELECT 
+                SUM(r.ownerRevenue) AS totalOwnerRevenue 
+            FROM revenue r
+            JOIN rentals rn ON r.rentalID = rn.id
+            JOIN items it ON rn.item_id = it.id
+            WHERE it.user_id = ?
+        `;
+        
+        const params = [userId];
+
+        if (year) {
+            query += ' AND YEAR(revenueDate) = ?';
+            params.push(year);
+        }
+
+        if (month) {
+            query += ' AND MONTH(revenueDate) = ?';
+            params.push(month);
+        }
+
+        // استخدم pool لعمل الاستعلام
+        const [revenues] = await connection.query(query, params);
+
+        if (!revenues[0] || !revenues[0].totalOwnerRevenue) {
+            return res.status(404).json({ error: 'User not found or no revenues available.' });
+        }
+        
+        res.json({
+            userId,
+            totalOwnerRevenue: revenues[0].totalOwnerRevenue || 0,
+            message: month && year 
+                ? `Revenues for user with ID ${userId} in month ${month}/${year}`
+                : year 
+                ? `Revenues for user with ID ${userId} in year ${year}`
+                : `Total revenues for user with ID ${userId}`
+        });
+    } catch (error) {
+        console.error("Database error:", error); 
+        res.status(500).json({ error: 'Failed to calculate user revenues.', details: error.message });
+    }
+});
+
+module.exports = router;
+
+
+`````
+**User records:**
+
+```javascript
+
+const express = require('express');
+const router = express.Router();
+const connection = require('../database/db_connection');
+
+//show all rentals and baters for specific user
+router.get('/user_records/:user_id', (req, res) => {
+    const { user_id } = req.params;
+
+    const rentalsQuery = `SELECT * FROM rentals WHERE renter_id = ?`;
+    
+    const bartersQuery = `
+        SELECT b.* 
+        FROM barters b
+        JOIN items i ON b.item_id = i.id
+        WHERE b.renter_id = ? OR i.user_id = ?
+    `;
+
+    connection.query(rentalsQuery, [user_id], (rentalError, rentals) => {
+        if (rentalError) {
+            return res.status(500).json({ error: rentalError.message });
+        }
+
+        connection.query(bartersQuery, [user_id, user_id], (barterError, barters) => {
+            if (barterError) {
+                console.error('Database query error:', barterError); // قم بطباعة الخطأ للمعاينة
+                return res.status(500).json({ error: barterError.message });
+            }
+
+            res.json({
+                message: 'User transactions retrieved successfully',
+                rentals: rentals,
+                barters: barters
+            });
+        });
+    });
+});
+
+module.exports = router;
+
+
+`````
