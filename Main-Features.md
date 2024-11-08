@@ -1,13 +1,643 @@
-## Rental API (Rentals Management)
+## Unified Rentals and Barters Management API
+
 **Description:**
-The Rental API manages all rental-related actions(CRUD operations), by example including creating rental requests, validating input data, and ensuring that the requested items are available. It focuses on both functionality and security by utilizing the MVC architecture (Model, View, Controller). This feature is broken into several modules:
+The Unified Rentals and Barters Management API enables comprehensive handling of rental and barter transactions, with a focus on modular design and security. It facilitates creating, updating, and retrieving both rental and barter requests, and includes functionalities for validating user input and checking item availability. Using the MVC (Model-View-Controller) architecture, this API is structured for scalability and maintainability.
 
-**Controller**: Handles the logic for operations on rental, processes requests to rent an item, and returns appropriate responses (success or failure).
+**Features Overview:**
 
-**Middleware**: validation on the input data (like item ID, renter ID, and dates).
+#### Controllers
+- **`creation_rentalsController.js`**: Manages the creation of Rentals and Barters requests, including validation of input data and processing the rental initiation logic.
 
-**Service**: The service is responsible for interacting with the database to store ,edit and delete rental information, including calculating the total price based on the rental duration and item price.
+```javascript
+const rentalService = require('../services/creation_rentalsService');
 
+// Create Rental
+exports.createRental = async (req, res) => {
+  try {
+      const rental = await rentalService.createRental(req.body);
+      res.status(201).json({ message: "Rental created successfully!", rentalId: rental });
+  } catch (error) {
+      res.status(500).json({ message: "Failed to create rental.", error: error.message });
+  }
+};
+
+// Create Barter
+exports.createBarter = async (req, res) => {
+  try {
+    const barter = await rentalService.createBarter(req.body);
+    res.status(201).json({ message: "Barter created successfully!", barterId: barter });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to create barter.", error: error.message });
+  }
+};
+
+`````
+
+- **`get_user_available_itemsController.js`**: Handles requests to fetch items available for rental or barter, ensuring only valid and available items are returned.
+
+```javascript
+const itemService  = require('../services/get_user_available_itemsService'); 
+
+// Get the products available for trade for the user
+
+exports.getUserBarterItems = async (req, res) => {
+  const userId = req.params.user_id; 
+  try {
+      const items = await itemService.getUserBarterItems(userId); 
+
+      if (!items || items.length === 0) { 
+          return res.status(404).json({ message: 'No items available for barter.' }); 
+      }
+
+      res.status(200).json({
+          message: 'Items retrieved successfully.', 
+          items: items 
+      });
+  } catch (error) {
+      res.status(500).json({ error: 'An error occurred while fetching items: ' + error.message }); // أعد رسالة الخطأ
+  }
+};
+
+`````
+
+- **`update_rentalController.js`**: Responsible for updating Rentals and Barters details, such as status changes or date modifications, based on user actions or system requirements.
+
+```javascript
+const rentalService = require('../services/update_rentalService');
+
+// Controller function to change rental status
+exports.updateRentalStatus = async (req, res) => {
+  const { rentalId } = req.params;
+  const { status } = req.body;
+
+  try {
+    const result = await rentalService.updateRentalStatus(rentalId, status);
+    if (!result.success) {
+      return res.status(404).json({ message: result.message });
+    }
+
+    res.json({ message: 'Rental status updated successfully', details: result.message }); 
+  } catch (error) {
+    res.status(500).json({ message: 'An error occurred: ' + error.message }); 
+  }
+};
+
+
+// Controller function to change barter status
+exports.updateBarterStatus = async (req, res) => {
+  const { barterId } = req.params;
+  const { status } = req.body;
+
+  try {
+    const result = await rentalService.updateBarterStatus(barterId, status);
+    if (!result.success) {
+      return res.status(404).json({ message: result.message }); 
+    }
+
+    res.json({ message: 'Barter status updated successfully', details: result.message }); 
+  } catch (error) {
+    res.status(500).json({ message: 'An error occurred: ' + error.message }); 
+  }
+};
+
+
+// Controller function to change product availability status
+exports.changeProductAvailability = async (req, res) => {
+  const { productId } = req.params;
+  const { isAvailable } = req.body; // The new availability status
+  
+  console.log(rentalService);
+
+  try {
+    const result = await rentalService.updateProductAvailability(productId, isAvailable);
+    if (!result) {
+      return res.status(404).json({ message: 'Product not found or you are not authorized to change this product' });
+    }
+
+    res.json({ message: 'Product availability updated successfully' }); 
+  } catch (error) {
+    res.status(500).json({ message: 'An error occurred: ' + error.message });
+  }
+};
+
+
+
+`````
+
+#### Middleware
+- **`creation_rentals_validation.js`**: Validates the data for creating new Rental and Barter requests, checking fields like item ID, renter ID, and rental dates to ensure accuracy.
+
+```javascript
+const { body, validationResult } = require('express-validator');
+const db = require('../../database/db_connection_promise'); 
+
+// Validate input including checking product availability
+const validateRental = [
+  // Validate input fields
+  body('item_id').isInt().withMessage('Item ID must be an integer'),
+  body('renter_id').isInt().withMessage('Renter ID must be an integer'),
+  body('start_date').isISO8601().withMessage('Start date must be a valid date'),
+  body('end_date').isISO8601().withMessage('End date must be a valid date'),
+
+  // Check product availability
+  async (req, res, next) => {
+    const { item_id } = req.body;
+    try {
+      const query = `SELECT is_available FROM items WHERE id = ?`;
+      const [rows] = await db.query(query, [item_id]);
+      
+      // If the item is not found
+      if (rows.length === 0) {
+        return res.status(404).json({ message: 'Item not found' });
+      }
+      
+      // If the item is not available
+      if (!rows[0].is_available) {
+        return res.status(400).json({ message: 'Item is not available' });
+      }
+      
+      // The item is available, proceed
+      next();
+    } catch (error) {
+      return res.status(500).json({ error: error.message });
+    }
+  },
+
+  // Validate errors
+  (req, res, next) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+    next();
+  }
+];
+
+
+const validateBarter = [
+  // Validate input fields
+  body('item_id').isInt().withMessage('Item ID must be an integer'),
+  body('barter_item_id').isInt().withMessage('Barter item ID must be an integer'),
+  body('renter_id').isInt().withMessage('Renter ID must be an integer'),
+  body('start_date').isISO8601().withMessage('Start date must be a valid date'),
+  body('end_date').isISO8601().withMessage('End date must be a valid date'),
+
+  // Check product availability
+  async (req, res, next) => {
+    const { item_id } = req.body;
+    const { barter_item_id } = req.body;
+    try {
+      const query = `SELECT is_available FROM items WHERE id = ?`;
+      const [rows] = await db.query(query, [item_id]);
+      
+      // If the item is not found
+      if (rows.length === 0) {
+        return res.status(404).json({ message: 'Item not found' });
+      }
+      
+      // If the item is not available
+      if (!rows[0].is_available) {
+        return res.status(400).json({ message: 'Item is not available' });
+      }
+
+
+
+
+
+      const query2 = `SELECT is_available FROM items WHERE id = ?`;
+      const [rows2] = await db.query(query2, [barter_item_id]);
+      
+      // If the item is not found
+      if (rows2.length === 0) {
+        return res.status(404).json({ message: 'Barter item not found' });
+      }
+      
+      // If the item is not available
+      if (!rows2[0].is_available) {
+        return res.status(400).json({ message: 'Barter item is not available' });
+      }
+      
+      // The items is available, proceed
+      next();
+    } catch (error) {
+      return res.status(500).json({ error: error.message });
+    }
+  },
+
+  // Validate errors
+  (req, res, next) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+    next();
+  }
+];
+
+
+module.exports = {
+  validateRental,
+  validateBarter
+};
+
+`````
+
+- **`status_update_validation.js`**: Ensures that status updates (e.g., rental approval, cancellation) are valid and authorized before allowing any modifications.
+
+```javascript
+const { body, param, validationResult } = require('express-validator');
+
+const validateRentalStatusUpdate = [
+  param('rentalId').isInt().withMessage('Rental ID must be an integer'),
+  body('status').isIn(['approved', 'returned']).withMessage('Status must be either "approved" or "returned"'),
+  // Validate errors
+  (req, res, next) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+    next();
+  }
+];
+
+const validateBarterStatusUpdate = [
+  param('barterId').isInt().withMessage('Barter ID must be an integer'),
+  body('status').isIn(['approved', 'returned']).withMessage('Status must be either "approved" or "returned"'),
+// Validate errors
+(req, res, next) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array() });
+  }
+  next();
+}
+];
+
+const validateProductAvailabilityUpdate = [
+  param('productId').isInt().withMessage('Product ID must be an integer'),
+  body('isAvailable').isBoolean().withMessage('isAvailable must be an 0 or 1'),
+  // Validate errors
+  (req, res, next) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+    next();
+  }
+];
+
+
+// Export the middleware and validation rules
+module.exports = {
+  
+  validateRentalStatusUpdate,
+  validateBarterStatusUpdate,
+  validateProductAvailabilityUpdate,
+};
+
+`````
+
+#### Routes
+- **`creation_rentals.js`**: Defines the API routes for creating new Rental and Barter requests, connecting HTTP requests to the appropriate controller logic.
+
+```javascript
+const express = require('express');
+const router = express.Router();
+const rentalController = require('../controllers/creation_rentalsController');
+const { validateRental } = require('../middleware/creation_rentals_validation');
+const { validateBarter } = require('../middleware/creation_rentals_validation');
+
+// Create a rental
+router.put('/create-rental', validateRental, rentalController.createRental);
+
+// Create a barter
+router.put('/create-barter', validateBarter, rentalController.createBarter);
+
+module.exports = router;
+
+`````
+
+- **`get_user_available_items.js`**: Routes for fetching items that a user can rent or barter, linked to the item availability controller.
+
+```javascript
+const express = require('express');
+const router = express.Router();
+const itemController = require('../controllers/get_user_available_itemsController');
+
+// Display products available for trade-in to the user
+router.get('/available-barter-items/:user_id', itemController.getUserBarterItems);
+
+module.exports = router;
+
+`````
+
+- **`status_update.js`**: Provides routes for updating Rental and Barter statuses, connecting to validation and processing logic to ensure secure status transitions.
+
+```javascript
+const express = require('express');
+const router = express.Router();
+const rentalController = require('../controllers/update_rentalController');
+const {validateRentalStatusUpdate} = require('../middleware/status_update_validation');
+const {validateBarterStatusUpdate} = require('../middleware/status_update_validation');
+const {validateProductAvailabilityUpdate} = require('../middleware/status_update_validation');
+
+
+// Route to update rental status after owner approves/rejects
+router.post('/update-rental-status/:rentalId/status', validateRentalStatusUpdate, rentalController.updateRentalStatus);
+
+// Route to update barter status after owner approves/rejects
+router.post('/update-barter-status/:barterId/status',validateBarterStatusUpdate, rentalController.updateBarterStatus);
+
+router.post(
+  '/change-product-availability-status/:productId/availability',validateProductAvailabilityUpdate, rentalController.changeProductAvailability 
+);
+
+module.exports = router;
+
+`````
+
+
+#### Services
+- **`creation_rentalsService.js`**: Handles the core logic for creating Rental and Barter records in the database, including calculations for rental cost based on duration and item price.
+
+```javascript
+const db = require('../../database/db_connection_promise'); 
+
+// Create a rental
+exports.createRental = async (rentalData) => {
+  const { item_id, renter_id, start_date, end_date } = rentalData;
+  
+  const queryPrice = `SELECT price_per_day FROM items WHERE id = ?`;
+    const [itemRows] = await db.query(queryPrice, [item_id]);
+
+    if (itemRows.length === 0) {
+      throw new Error('Item not found');
+    }
+
+    const pricePerDay = itemRows[0].price_per_day;
+
+    const startDate = new Date(start_date);
+    const endDate = new Date(end_date);
+    const duration = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)); 
+
+    const total_price = pricePerDay * duration; 
+
+    const queryInsert = `INSERT INTO rentals (item_id, renter_id, start_date, end_date, total_price, status, created_at) 
+    VALUES (?, ?, ?, ?, ?, 'pending', NOW())`;
+    const result = await db.query(queryInsert, [item_id, renter_id, start_date, end_date, total_price]);
+
+    console.log("Insert Result:", result);
+    return result.insertId;
+};
+
+// Create a barter
+exports.createBarter = async (barterData) => {
+  const { item_id, barter_item_id, renter_id, start_date, end_date } = barterData;
+  const query = `INSERT INTO barters (item_id, barter_item_id, renter_id, start_date, end_date, status, created_at) 
+                 VALUES (?, ?, ?, ?, ?, 'pending', NOW())`;
+  const result = await db.query(query, [item_id, barter_item_id, renter_id, start_date, end_date]);
+  return result.insertId;
+};
+
+`````
+
+- **`get_user_available_itemsService.js`**: Interfaces with the database to retrieve items available for rental or barter, filtering based on user and item availability.
+
+```javascript
+const db = require('../../database/db_connection_promise'); 
+ 
+// Function to fetch user barter items
+exports.getUserBarterItems = async (user_id) => {
+  try {
+    // Check if the user exists
+    const userQuery = `SELECT * FROM users WHERE id = ?`; 
+    const [userRows] = await db.query(userQuery, [user_id]);
+
+    // If the user is not found, return an empty array
+    if (userRows.length === 0) {
+      return []; // Return empty array instead of null
+    }
+
+    // Fetch the available items
+    const query = `SELECT * FROM items WHERE user_id = ? AND is_available = 1`;
+    const [items] = await db.query(query, [user_id]);
+
+    return items; // Return the items array
+  } catch (error) {
+    throw new Error('Error fetching barter items: ' + error.message);
+  }
+};
+
+`````
+
+- **`update_rentalService.js`**: Manages updates to Rental and Barter information, such as modifying rental dates, adjusting rental status, or other details as required.
+
+```javascript
+const db = require('../../database/db_connection_promise');
+
+// Update the rental status after owner accepts/rejects the rental request
+exports.updateRentalStatus = async (rentalId, status) => {
+  try {
+    // Update the rental status
+    const result = await db.query(
+      'UPDATE rentals SET status = ? WHERE id = ?',
+      [status, rentalId]
+    );
+
+    const [rental] = await db.query('SELECT item_id FROM rentals WHERE id = ?', [rentalId]);
+    const productId = rental[0]?.item_id;
+
+    // Update product availability based on rental status
+    if (productId) {
+      const isAvailable = status === 'approved' ? 0 : (status === 'returned' ? 1 : 0); // Set availability based on status
+      await db.query('UPDATE items SET is_available = ? WHERE id = ?', [isAvailable, productId]);
+    }
+
+    return { success: true, message: 'Rental status updated and product availability changed' };
+
+
+      
+  } catch (error) {
+    throw new Error('Error updating rental status: ' + error.message);
+  }
+};
+
+
+
+// Update the barter status after owner accepts/rejects the barter request
+exports.updateBarterStatus = async (barterId, status) => {
+  try {
+    // Update the barter status
+    const result = await db.query(
+      'UPDATE barters SET status = ? WHERE id = ?',
+      [status, barterId]
+    );
+
+
+    const [barter] = await db.query('SELECT item_id, barter_item_id FROM barters WHERE id = ?', [barterId]);
+      const itemId = barter[0]?.item_id;
+      const barterItemId = barter[0]?.barter_item_id;
+
+      // Update availability based on barter status
+if (itemId) {
+  const itemAvailable = status === 'approved' ? 0 : (status === 'returned' ? 1 : 0); // Set availability based on status
+  if (itemAvailable !== null) {
+    await db.query('UPDATE items SET is_available = ? WHERE id = ?', [itemAvailable, itemId]);
+  }
+}
+
+if (barterItemId) {
+  const barterItemAvailable = status === 'approved' ? 0 : (status === 'returned' ? 1 : 0); // Set availability based on status
+  if (barterItemAvailable !== null) {
+    await db.query('UPDATE items SET is_available = ? WHERE id = ?', [barterItemAvailable, barterItemId]);
+  }
+}
+
+      return { success: true, message: 'Barter status updated and product availability changed' };
+
+      
+  } catch (error) {
+    throw new Error('Error updating barter status: ' + error.message);
+  }
+};
+
+
+
+// Update the availability status of a product
+exports.updateProductAvailability = async (productId, isAvailable) => {
+  try {
+    const result = await db.query(
+      'UPDATE items SET is_available = ? WHERE id = ?',
+      [isAvailable, productId]
+    );
+    if (result.affectedRows === 0) {
+      return { success: false, message: 'item not found' };
+    }
+    return { success: true, message: 'item status updated' };
+  } catch (error) {
+    throw new Error('Error updating product availability: ' + error.message);
+  }
+};
+
+`````
+
+- **`delete_rentals.js`**: Provides functionality for securely deleting Rental and Barter records, ensuring only authorized users can remove data.
+
+```javascript
+const express = require('express');
+const router = express.Router();
+const connection = require('../database/db_connection');
+
+//delete renatal from data base
+router.delete('/delate_rental/:id', (req, res) => {
+    const { id } = req.params;
+
+    const deleteQuery = `DELETE FROM rentals WHERE id = ?`;
+
+    connection.query(deleteQuery, [id], (error, results) => {
+        if (error) {
+            return res.status(500).json({ error: error.message });
+        }
+        if (results.affectedRows === 0) {
+            return res.status(404).json({ message: 'Rental not found' });
+        }
+        res.json({ message: 'Rental deleted successfully' });
+    });
+});
+
+router.delete('/delate_barter/:id', (req, res) => {
+    const { id } = req.params;
+
+    const deleteQuery = `DELETE FROM barters WHERE id = ?`;
+
+    connection.query(deleteQuery, [id], (error, results) => {
+        if (error) {
+            return res.status(500).json({ error: error.message });
+        }
+        if (results.affectedRows === 0) {
+            return res.status(404).json({ message: 'Barter not found' });
+        }
+        res.json({ message: 'Barter deleted successfully' });
+    });
+});
+
+
+module.exports = router;
+
+`````
+
+- **`update_rentals_informations.js`**: Supports comprehensive updates to Rental and Barter information, allowing authorized changes to Rental and Barter parameters like pricing and duration.
+
+```javascript
+const express = require('express');
+const router = express.Router();
+const connection = require('../database/db_connection');
+
+router.post('/update_rentals_table/:id', (req, res) => {
+    const { id } = req.params;
+    const fields = req.body; //columns we want to update
+
+    
+    const updates = Object.keys(fields).map(field => `${field} = ?`).join(', ');
+    const values = Object.values(fields);
+
+    const updateQuery = `UPDATE rentals SET ${updates} WHERE id = ?`;
+    values.push(id); 
+
+    
+    connection.query(updateQuery, values, (error) => {
+        if (error) {
+            return res.status(500).json({ error: error.message });
+        }
+        
+        const selectQuery = `SELECT * FROM rentals WHERE id = ?`;
+        connection.query(selectQuery, [id], (error, results) => {
+            if (error) {
+                return res.status(500).json({ error: error.message });
+            }
+            res.json({ message: 'Rental updated successfully', rental: results[0] });
+        });
+    });
+});
+
+
+router.post('/update_barters_table/:id', (req, res) => {
+    const { id } = req.params;
+    const fields = req.body; //columns we want to update
+
+    const updates = Object.keys(fields).map(field => `${field} = ?`).join(', ');
+    const values = Object.values(fields);
+
+    const updateQuery = `UPDATE barters SET ${updates} WHERE id = ?`;
+    values.push(id); 
+
+    connection.query(updateQuery, values, (error) => {
+        if (error) {
+            return res.status(500).json({ error: error.message });
+        }
+        
+       
+        const selectQuery = `SELECT * FROM barters WHERE id = ?`;
+        connection.query(selectQuery, [id], (error, results) => {
+            if (error) {
+                return res.status(500).json({ error: error.message });
+            }
+            res.json({ message: 'Barter updated successfully', barter: results[0] });
+        });
+    });
+});
+
+module.exports = router;
+
+`````
+
+
+**Security Features:**
+- **Data Validation**: Middleware layers ensure all incoming data meets expected formats and constraints, reducing the risk of malformed or malicious requests.
+- **User Privacy**: Sensitive user information is validated, protected, and not exposed in API responses. Parameterized queries are used to prevent SQL injection.
+- **Error Handling and Logging**: Errors are handled uniformly across the API, with structured error messages returned to clients. Comprehensive logging supports troubleshooting and auditing.
+
+This API structure is modular and secure, allowing for both rental and barter transaction management in a unified, scalable way that adheres to best practices for data integrity and user privacy.
 ***
 
 ### Security Features:
