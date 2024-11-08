@@ -1,10 +1,10 @@
-1.**GitHub**
+**GitHub**
 
-2.**Postman**
+**Postman**
 
-3.**VS Code (Visual Studio Code)**
+**VS Code (Visual Studio Code)**
 
-4.**GitHub Desktop**
+**GitHub Desktop**
 
 
 `npm install nodemailer `
