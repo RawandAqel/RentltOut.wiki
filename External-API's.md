@@ -14,3 +14,46 @@ ________________________________________
 •	Inputs: The name of the city.
 •	Outputs: The current temperature of the specified city.
 •	If an error occurs during the API call or if an invalid response is returned, an error message is sent to the user.
+```javascript 
+const axios = require('axios');
+
+// Function to fetch temperature data for a given city
+async function fetchTemperature(city) {
+    try {
+        const apiKey = '2d3ef0a0445d65b9d2352fd6b90401d2'; 
+        const apiUrl = `http://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`;
+        
+        // Make a GET request to the OpenWeatherMap API
+        const response = await axios.get(apiUrl);
+        
+        // Extract temperature from the API response
+        const temperature = response.data.main.temp;
+        
+        return temperature;
+    } catch (error) {
+        throw new Error('Failed to fetch temperature data');
+    }
+}
+
+module.exports = { fetchTemperature };
+`````
+```javascript 
+// weatherController.js
+const { fetchTemperature } = require('../../weatherService');
+
+
+
+async function getWeather(req, res) {
+  const { city } = req.params;
+
+  try {
+    const temperature = await fetchTemperature(city);
+    res.status(200).json({ city, temperature });
+  } catch (error) {
+    console.error('Error fetching temperature:', error);
+    res.status(500).json({ error: 'Failed to fetch temperature data' });
+  }
+}
+
+module.exports = { getWeather };
+ `````
