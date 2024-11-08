@@ -6,7 +6,7 @@
 const express = require('express');
 const mysql = require('mysql2');
 const router = express.Router();
-const connection = require('../database/db_connection'); // تأكد من تحديث المسار المناسب
+const connection = require('../database/db_connection'); 
 
 // إرسال رسالة
 router.post('/send', (req, res) => {
