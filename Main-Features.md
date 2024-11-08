@@ -638,13 +638,6 @@ module.exports = router;
 - **Error Handling and Logging**: Errors are handled uniformly across the API, with structured error messages returned to clients. Comprehensive logging supports troubleshooting and auditing.
 
 This API structure is modular and secure, allowing for both rental and barter transaction management in a unified, scalable way that adheres to best practices for data integrity and user privacy.
-***
-
-### Security Features:
-
-**User Privacy and Data Security**: The API ensures sensitive data like user information is validated and protected. It uses parameterized queries to prevent SQL injection.
-**Error Handling and Logging**: All errors (e.g., invalid input, unavailable items) are caught and logged. The errors are returned in a structured format to help clients understand what went wrong.
-
 
 ***
 
