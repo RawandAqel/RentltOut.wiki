@@ -2,12 +2,87 @@
 •  **Sending Messages**: This feature allows users to send text messages to other users. When a message is sent, it is stored in the database along with the sender's and receiver's information and the message content.
 
 •  **Retrieving Messages**: This feature enables users to retrieve all the messages sent and received between them and others. The messages are retrieved in chronological order, with all relevant details of each message displayed.
+```javascript 
+const express = require('express');
+const mysql = require('mysql2');
+const router = express.Router();
+const connection = require('../database/db_connection'); // تأكد من تحديث المسار المناسب
+
+// إرسال رسالة
+router.post('/send', (req, res) => {
+    const { sender_id, receiver_id, message } = req.body;
+
+    const insertQuery = 'INSERT INTO messages (sender_id, receiver_id, message) VALUES (?, ?, ?)';
+    
+    connection.execute(insertQuery, [sender_id, receiver_id, message], (err, results) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ message: 'Error saving message' });
+        }
+        res.status(201).json({ message: 'Message sent successfully', message_id: results.insertId });
+    });
+});
+
+// استرجاع الرسائل
+router.get('/history/:userId', (req, res) => {
+    const userId = req.params.userId;
+
+    const selectQuery = `
+        SELECT * FROM messages
+        WHERE sender_id = ? OR receiver_id = ?
+        ORDER BY sent_at ASC
+    `;
+
+    connection.execute(selectQuery, [userId, userId], (err, results) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ message: 'Error fetching messages' });
+        }
+        res.status(200).json(results);
+    });
+});
+
+module.exports = router;
+`````
+
 
 ________________________________________
 ## Email Notification Feature:
 The feature added to this application is the ability to send email notifications. Using the `nodemailer` library, the application can automatically send emails to users. A Gmail account is used to send the emails. 
 
 This feature allows the application to communicate directly with users via email, enhancing user engagement and providing an effective way to inform them about updates.
+```javascript 
+// emailService.js
+const nodemailer = require('nodemailer');
+require('dotenv').config();
+
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.EMAIL_USER, // البريد الإلكتروني
+    pass: process.env.EMAIL_PASS  // كلمة المرور الخاصة بالتطبيق
+  }
+});
+
+function sendNotification(userEmail, message) {
+  const mailOptions = {
+    from: process.env.EMAIL_USER,
+    to: userEmail,
+    subject: 'Logistics Status Update',
+    text: message
+  };
+
+  transporter.sendMail(mailOptions, (error, info) => {
+    if (error) {
+      console.error('Error sending email notification:', error);
+    } else {
+      console.log('Email sent:', info.response);
+    }
+  });
+}
+
+module.exports = { sendNotification };
+ `````
 
 ________________________________________
 ## Reminder Notification System: 
