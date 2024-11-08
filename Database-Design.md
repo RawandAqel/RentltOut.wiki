@@ -6,141 +6,110 @@ The RentItOut database is designed for a peer-to-peer rental platform. It includ
 
 ### **Tables and Their Purpose**
 
-1. **`activities`**
-   - **Purpose**: Tracks activities related to users and items.
-   - **Key Fields**: `user_id`, `item_id`.
-   - **Indexes**: `user_id`, `item_id`.
 
-2. **`admin`**
-   - **Purpose**: Stores information about the platform administrators.
-   - **Key Fields**: `user_id`.
-   - **Indexes**: `user_id`.
+### 1. `activities` Table
+   - **Purpose**: Records the activities or events performed by users related to items or services.
+   - **Key Fields**: `user_id` for the user who performed the activity, `item_id` for the related item.
 
-3. **`barters`**
-   - **Purpose**: Records barter transactions between users.
-   - **Key Fields**: `item_id`, `barter_item_id`, `renter_id`.
-   - **Indexes**: `item_id`, `barter_item_id`, `renter_id`.
+### 2. `admin` Table
+   - **Purpose**: Stores information specific to system administrators.
+   - **Key Fields**: `user_id` linking each admin to their user account in the `users` table.
 
-4. **`category`**
-   - **Purpose**: Contains product categories for classification.
-   - **Key Fields**: `id`.
+### 3. `barters` Table
+   - **Purpose**: Logs barter (exchange) requests between users.
+   - **Key Fields**: `item_id` for the item to be exchanged, `barter_item_id` for the item in exchange, and `renter_id` for the user initiating the barter.
 
-5. **`category_items`**
-   - **Purpose**: Links items to categories.
-   - **Key Fields**: `category_id`, `items_id`.
-   - **Indexes**: `category_id`, `items_id`.
+### 4. `category` Table
+   - **Purpose**: Contains types or categories of items listed in the system.
+   - **Key Fields**: `id` as a unique identifier for each category.
 
-6. **`client`**
-   - **Purpose**: Stores information about clients who use the platform.
-   - **Key Fields**: `user_id`.
-   - **Indexes**: `user_id`.
+### 5. `category_items` Table
+   - **Purpose**: Links items to their respective categories (many-to-many relationship).
+   - **Key Fields**: `category_id` for the category, and `items_id` for the related item.
 
-7. **`damage_policies`**
-   - **Purpose**: Manages damage policies for items.
-   - **Key Fields**: `policy_id`.
+### 6. `client` Table
+   - **Purpose**: Stores information specific to regular users or clients.
+   - **Key Fields**: `user_id` to link each client to their account in the `users` table.
 
-8. **`feedback`**
-   - **Purpose**: Collects feedback from users about the platform and its services.
-   - **Key Fields**: `user_id`.
-   - **Indexes**: `user_id`.
+### 7. `damage_policies` Table
+   - **Purpose**: Records damage policies applicable to rented items.
+   - **Key Fields**: `policy_id` as the unique identifier for each damage policy.
 
-9. **`gps_location_from`**
-   - **Purpose**: Stores GPS location information for items being rented.
-   - **Key Fields**: `item_id`, `location_id`.
-   - **Indexes**: `item_id`, `location_id`.
+### 8. `feedback` Table
+   - **Purpose**: Records comments and ratings provided by users.
+   - **Key Fields**: `user_id` for the user giving feedback.
 
-10. **`gps_location_to`**
-    - **Purpose**: Stores GPS location information for rented items.
-    - **Key Fields**: `rentals_id`, `location_id`.
-    - **Indexes**: `rentals_id`, `location_id`.
+### 9. `items` Table
+   - **Purpose**: Logs items or objects available for renting or exchanging.
+   - **Key Fields**: `user_id` for the item owner.
 
-11. **`items`**
-    - **Purpose**: Stores details about items available for rent.
-    - **Key Fields**: `user_id`.
-    - **Indexes**: `user_id`.
+### 10. `location` Table
+   - **Purpose**: Stores information about available geographic locations.
+   - **Key Fields**: `id` as a unique identifier, along with other location details.
 
-12. **`location`**
-    - **Purpose**: Contains location details for items.
-    - **Key Fields**: `id`.
+### 11. `logistics` Table
+   - **Purpose**: Holds information about shipping or logistic arrangements.
+   - **Key Fields**: `userId` for the user associated with the logistic service.
 
-13. **`logistics`**
-    - **Purpose**: Stores logistics-related information for rentals.
-    - **Key Fields**: `userId`.
-    - **Indexes**: `userId`.
+### 12. `manual_verifications` Table
+   - **Purpose**: Logs manual verifications of user information.
+   - **Key Fields**: `user_id` representing the user whose information was verified.
 
-14. **`manual_verifications`**
-    - **Purpose**: Manages manual verification processes for users.
-    - **Key Fields**: `user_id`.
-    - **Indexes**: `user_id`.
+### 13. `messages` Table
+   - **Purpose**: Stores messages exchanged between users.
+   - **Key Fields**: `sender_id` for the sender, `receiver_id` for the recipient.
 
-15. **`messages`**
-    - **Purpose**: Stores messages exchanged between users.
-    - **Key Fields**: `sender_id`, `receiver_id`.
-    - **Indexes**: `sender_id`, `receiver_id`.
+### 14. `notifications` Table
+   - **Purpose**: Logs notifications sent to users.
+   - **Key Fields**: `user_id` for the user receiving the notification.
 
-16. **`notifications`**
-    - **Purpose**: Contains notifications sent to users.
-    - **Key Fields**: `user_id`.
-    - **Indexes**: `user_id`.
+### 15. `payments` Table
+   - **Purpose**: Stores payment information related to rental transactions.
+   - **Key Fields**: `rental_id` for the transaction the payment is associated with.
 
-17. **`payments`**
-    - **Purpose**: Manages payment transactions for rentals.
-    - **Key Fields**: `rental_id`.
-    - **Indexes**: `rental_id`.
+### 16. `recommendations` Table
+   - **Purpose**: Provides recommendations based on user activity or preferences.
+   - **Key Fields**: `user_id` for the user receiving the recommendation.
 
-18. **`recommendations`**
-    - **Purpose**: Stores product recommendations for users.
-    - **Key Fields**: `user_id`.
-    - **Indexes**: `user_id`.
+### 17. `rentals` Table
+   - **Purpose**: Records rental transactions and their details.
+   - **Key Fields**: `item_id` for the rented item, and `renter_id` for the user renting it.
 
-19. **`rentals`**
-    - **Purpose**: Tracks rental transactions between users.
-    - **Key Fields**: `item_id`, `renter_id`.
-    - **Indexes**: `item_id`, `renter_id`.
+### 18. `rental_deposits` Table
+   - **Purpose**: Logs deposits paid for rental transactions.
+   - **Key Fields**: `rental_id` for the rental transaction the deposit is linked to.
 
-20. **`rental_deposits`**
-    - **Purpose**: Manages deposit details for rentals.
-    - **Key Fields**: `rental_id`.
-    - **Indexes**: `rental_id`.
+### 19. `rental_insurance` Table
+   - **Purpose**: Stores insurance details for rented items.
+   - **Key Fields**: `rental_id` for the rental transaction linked to the insurance.
 
-21. **`rental_insurance`**
-    - **Purpose**: Stores information about insurance for rentals.
-    - **Key Fields**: `rental_id`.
-    - **Indexes**: `rental_id`.
+### 20. `reports` Table
+   - **Purpose**: Records reports or complaints made by users against other users.
+   - **Key Fields**: `reported_user_id` for the user being reported and `reporter_user_id` for the user filing the report.
 
-22. **`reports`**
-    - **Purpose**: Handles user reports for issues or disputes.
-    - **Key Fields**: `reported_user_id`, `reporter_user_id`.
-    - **Indexes**: `reported_user_id`, `reporter_user_id`.
+### 21. `revenue` Table
+   - **Purpose**: Logs revenue generated from rental transactions.
+   - **Key Fields**: `fk_rentalID` for the rental transaction linked to the revenue.
 
-23. **`revenue`**
-    - **Purpose**: Tracks platform revenue generated from rentals.
-    - **Key Fields**: `rentalID`.
-    - **Indexes**: `rentalID`.
+### 22. `reviews` Table
+   - **Purpose**: Records reviews and ratings given by users on services or items.
+   - **Key Fields**: `rental_id` for the rental transaction linked to the review.
 
-24. **`reviews`**
-    - **Purpose**: Collects reviews about rentals from users.
-    - **Key Fields**: `rental_id`, `reviewer_id`.
-    - **Indexes**: `rental_id`, `reviewer_id`.
+### 23. `users` Table
+   - **Purpose**: Contains information about all system users, such as usernames, email addresses, and passwords.
+   - **Key Fields**: `username` and `email` as unique identifiers.
 
-25. **`users`**
-    - **Purpose**: Stores user account details.
-    - **Key Fields**: `username`, `email`.
-    - **Indexes**: `username`, `email`.
+### 24. `user_documents` Table
+   - **Purpose**: Stores documents submitted by users for verification purposes.
+   - **Key Fields**: `user_id` for the user associated with the documents.
 
-26. **`user_documents`**
-    - **Purpose**: Manages documents uploaded by users.
-    - **Key Fields**: `user_id`.
-    - **Indexes**: `user_id`.
+### 25. `user_verifications` Table
+   - **Purpose**: Logs verification actions related to users.
+   - **Key Fields**: `user_id` for the user whose information was verified.
 
-27. **`user_verifications`**
-    - **Purpose**: Manages user verification information.
-    - **Key Fields**: `user_id`.
-
-28. **`verification_codes`**
-    - **Purpose**: Stores verification codes for account validation.
-    - **Key Fields**: `user_id`.
-    - **Indexes**: `user_id`.
+### 26. `verification_codes` Table
+   - **Purpose**: Stores verification codes sent to users to confirm their accounts.
+   - **Key Fields**: `user_id` for the user who received the code.
 
 ---
 
