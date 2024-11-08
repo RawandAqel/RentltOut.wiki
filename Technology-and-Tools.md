@@ -9,7 +9,8 @@
 "We used **Node.js** and **Express** for the backend, along with JavaScript for dynamic functionality. On the frontend, we used **HTML** and **CSS** to structure and style the interface."
 
 **Mysql for database**
-**Use Xamp server **
+
+ **Use Xamp server**
 ________________________________________
 **Nodemailer**: A Node.js module used to send emails easily from your server.
 
