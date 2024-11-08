@@ -1,4 +1,7 @@
-Authentication API
+**# Authentication API**
+
+***
+
 Login API
 The Login API endpoint allows users to authenticate with their email and password. Upon successful authentication, a JSON Web Token (JWT) is generated for the user, which is used to authorize subsequent requests.
 Endpoint
