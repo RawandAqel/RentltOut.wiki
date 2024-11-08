@@ -15,4 +15,4 @@ ________________________________________
 **Axios**: A promise-based HTTP client for making requests to APIs, typically used for handling HTTP requests in front-end and back-end applications.
 
 ________________________________________
-"We used **Node.js** and **Express** for the backend, along with JavaScript for dynamic functionality. On the frontend, we used **HTML **and **CSS **to structure and style the interface."
+"We used **Node.js** and **Express** for the backend, along with JavaScript for dynamic functionality. On the frontend, we used **HTML** and **CSS** to structure and style the interface."
