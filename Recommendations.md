@@ -189,4 +189,83 @@ On successful retrieval, the server responds with a list of recommendation entri
     // More recommendations...
   ]
 }
+```
 
+***
+
+## Recommendations API
+
+### Get All Recommendations API
+
+The `Get All Recommendations` API retrieves all recommendation entries submitted by users, including details about the user who provided each recommendation.
+
+#### Endpoint
+- **URL:** `/api/recommendations/Getrecommendations`
+- **Method:** `GET`
+
+#### Request Headers
+- **Content-Type:** `application/json`
+
+#### Request Parameters
+- **None**
+
+#### Response
+
+##### Success Response (200 OK)
+On successful retrieval, the server responds with a list of recommendation entries, including the recommendation content and information about the user who provided it.
+
+###### Response Example
+
+```json
+{
+  "message": "Recommendations retrieved successfully.",
+  "recommendations": [
+    {
+      "recommendation_id": 1,
+      "recommendation_text": "I recommend the DSLR Camera for photography enthusiasts.",
+      "created_at": "2023-11-07T12:00:00Z",
+      "username": "AliceW",
+      "email": "alicew@example.com"
+    },
+    {
+      "recommendation_id": 2,
+      "recommendation_text": "Great platform! Very user-friendly and helpful.",
+      "created_at": "2023-11-06T08:30:00Z",
+      "username": "BobJ",
+      "email": "bobj@example.com"
+    }
+    // More recommendations...
+  ]
+}
+```
+
+***
+# API Documentation
+
+## Recommendation API
+
+### Submit Recommendation API
+
+The `Submit Recommendation` API allows users to submit recommendations, providing their user ID and recommendation text. This API helps gather user suggestions to improve platform offerings and services.
+
+#### Endpoint
+- **URL:** `/api/recommendation`
+- **Method:** `POST`
+
+#### Request Headers
+- **Content-Type:** `application/json`
+
+#### Request Body Parameters
+| Parameter             | Type     | Description                                   | Required |
+|-----------------------|----------|-----------------------------------------------|----------|
+| user_id               | Integer  | The unique identifier for the user            | Yes      |
+| recommendation_text   | String   | The text content of the recommendation        | Yes      |
+
+#### Request Example
+
+```json
+{
+  "user_id": 123,
+  "recommendation_text": "It would be great to have more filtering options on the search page."
+}
+```
